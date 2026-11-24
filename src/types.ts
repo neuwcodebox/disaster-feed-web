@@ -94,6 +94,7 @@ export interface DisasterEvent {
   timestamp: number;
   receivedAtMs: number;
   geo: EventGeo | null;
+  regionText?: string;
   regionCodes: string[] | null;
 }
 

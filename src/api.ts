@@ -18,6 +18,7 @@ const schemaEvent = z.object({
   fetchedAt: z.string(),
   occurredAt: z.string().nullable(),
   geo: schemaGeo.optional(),
+  regionText: z.string().optional(),
   regionCodes: z.array(z.string()).optional(),
   level: z.enum(EventLevels),
 });
@@ -186,6 +187,7 @@ export const toDisasterEvent = (event: ApiEvent, receivedAtMs: number): Disaster
     timestamp,
     receivedAtMs,
     geo: event.geo ?? null,
+    regionText: event.regionText,
     regionCodes: event.regionCodes ?? null,
   };
 };

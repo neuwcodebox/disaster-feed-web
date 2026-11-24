@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type DisasterEvent, EventLevels } from '../../types';
+import { type DisasterEvent, EventLevels, EventSources } from '../../types';
+import { collectPointEmojiLabels } from './DisasterMapEmojiMarkers';
 import { buildGeoRegionIndex } from './DisasterMapRegionCodes';
 import { collectRegionEventMatches } from './DisasterMapRegions';
 import type { GeoRegionFeatureCollection } from './DisasterMapTypes';
@@ -29,6 +30,29 @@ const createEvent = (overrides: Partial<DisasterEvent>): DisasterEvent => ({
 });
 
 describe('지도 이벤트 분류', () => {
+  it('구지면·구지읍 코드가 섞여도 이벤트 ID마다 달성군 영역을 한 번만 강조한다', () => {
+    const mixed = createEvent({
+      regionCodes: ['2771038000', '2771026800', '2771038021', '2771026821', '2771038035', '2771026835'],
+    });
+    const other = createEvent({ regionCodes: ['2771026821'] });
+    const matches = collectRegionEventMatches([mixed, other], currentIndex, legacyIndex);
+
+    expect(matches.map(({ event, match }) => [event.id, match.code])).toEqual([
+      [mixed.id, '27710'],
+      [other.id, '27710'],
+    ]);
+  });
+
+  it('구지읍 창리 소방 이벤트는 수신한 좌표에만 표시한다', () => {
+    const event = createEvent({
+      sourceId: EventSources.NfdsFireDispatch,
+      geo: { lat: 35.65, lng: 128.41 },
+      regionCodes: ['2771026821'],
+    });
+    expect(collectPointEmojiLabels([event])).toMatchObject([{ position: [128.41, 35.65] }]);
+    expect(collectRegionEventMatches([event], currentIndex, legacyIndex)).toEqual([]);
+  });
+
   it('geo 이벤트는 기존처럼 지역 폴리곤 대상에서 제외한다', () => {
     const event = createEvent({
       geo: { lat: 37.5, lng: 127 },

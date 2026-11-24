@@ -26,7 +26,7 @@ import {
   PULSE_DURATION_MS,
   REGION_PULSE_DURATION_MS,
 } from './DisasterMapPulse';
-import { buildGeoRegionIndex, isNationwideRegionCodes, resolveRegionMatch } from './DisasterMapRegionCodes';
+import { buildGeoRegionIndex, isNationwideRegionCodes } from './DisasterMapRegionCodes';
 import {
   buildMatchedRegionIndex,
   collectPulseRegionFeatures,
@@ -300,17 +300,7 @@ const DisasterMap: React.FC<DisasterMapProps> = ({ events, isOpen, isLargeScreen
           startedAt: now,
         });
       } else if (event.regionCodes) {
-        const seenMatches = new Set<string>();
-        for (let j = 0; j < event.regionCodes.length; j += 1) {
-          const match = resolveRegionMatch(event.regionCodes[j], currentRegionIndex, legacyRegionIndex);
-          if (!match) {
-            continue;
-          }
-          const key = `${match.source}:${match.code}`;
-          if (seenMatches.has(key)) {
-            continue;
-          }
-          seenMatches.add(key);
+        for (const { match } of collectRegionEventMatches([event], currentRegionIndex, legacyRegionIndex)) {
           nextRegionPulses.push({
             code: match.code,
             level: event.level,

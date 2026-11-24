@@ -47,6 +47,22 @@ describe('행정구역 코드 정규화', () => {
 });
 
 describe('신·구 경계 선택', () => {
+  it.each([
+    '2771038000',
+    '2771026800',
+    '2771038021',
+    '2771026821',
+    '2771038035',
+    '2771026835',
+  ])('구지면·구지읍 코드 %s를 현행 달성군 도형 하나에 연결한다', (code) => {
+    expect(resolveRegionMatch(code, currentIndex, legacyIndex)).toMatchObject({
+      code: '27710',
+      source: 'current',
+      isWide: false,
+      features: [{ properties: { SIG_CD: '27710' } }],
+    });
+  });
+
   it.each(['12210', '28125', '28155', '28275', '28290'])('현행 자산에 %s 경계가 있다', (code) => {
     expect(currentIndex.byCode.has(code)).toBe(true);
   });
