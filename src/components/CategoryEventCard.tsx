@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { REALTIME_EVENT_WINDOW_MS } from '../config/appRuntime';
 import { LEVEL_CONFIG } from '../constants';
 import type { DisasterEvent } from '../types';
-import EventRegionText from './EventRegionText';
 import EventSourceLink from './EventSourceLink';
 
 interface CategoryEventCardProps {
@@ -109,7 +108,6 @@ const CategoryEventCard = ({ event, isPrimary }: CategoryEventCardProps) => {
             {event.content}
           </p>
         )}
-        <EventRegionText event={event} />
       </div>
     </motion.div>
   );

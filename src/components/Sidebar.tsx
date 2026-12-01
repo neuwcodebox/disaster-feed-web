@@ -6,7 +6,6 @@ import type React from 'react';
 import { REALTIME_EVENT_WINDOW_MS } from '../config/appRuntime';
 import { getEventKindIcon, LEVEL_CONFIG } from '../constants';
 import { type DisasterEvent, EventLevels } from '../types';
-import EventRegionText from './EventRegionText';
 import EventSourceLink from './EventSourceLink';
 
 interface SidebarProps {
@@ -111,7 +110,6 @@ const Sidebar: React.FC<SidebarProps> = ({ events }) => {
                         {event.content}
                       </p>
                     )}
-                    <EventRegionText event={event} />
 
                     {event.level === EventLevels.Critical && (
                       <div className="absolute top-0 right-0 w-12 h-12 md:w-16 md:h-16 bg-red-600/10 rounded-full -mr-6 -mt-6 animate-pulse" />

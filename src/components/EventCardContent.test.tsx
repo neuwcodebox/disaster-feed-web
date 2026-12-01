@@ -23,23 +23,20 @@ const EVENT: DisasterEvent = {
 describe.each([
   { name: '타임라인', render: (event: DisasterEvent) => <Sidebar events={[event]} /> },
   { name: '카테고리 카드', render: (event: DisasterEvent) => <CategoryEventCard event={event} isPrimary={false} /> },
-])('$name 송출 지역', ({ render }) => {
-  it('본문과 코드가 없어도 복수 지역 원문 전체를 표시한다', () => {
+])('$name 카드 본문', ({ render }) => {
+  it('별도로 전달된 지역 원문은 카드에 표시하지 않는다', () => {
     const html = renderToStaticMarkup(render(EVENT));
-    expect(html).toContain('송출 지역');
-    expect(html).toContain(REGION);
+    expect(html).toContain(EVENT.title);
+    expect(html).not.toContain('송출 지역');
+    expect(html).not.toContain(REGION);
   });
 
   it.each([
     { title: REGION },
     { content: `${REGION} 주민은 대피하시기 바랍니다.` },
-  ])('제목이나 본문에 있는 원문을 중복 표시하지 않는다', (overrides) => {
+  ])('제목과 본문에 포함된 지역명은 유지한다', (overrides) => {
     const html = renderToStaticMarkup(render({ ...EVENT, ...overrides }));
     expect(html).toContain(REGION);
     expect(html).not.toContain('송출 지역');
-  });
-
-  it.each([undefined, '   '])('지역 원문이 비어 있으면 라벨을 생략한다', (regionText) => {
-    expect(renderToStaticMarkup(render({ ...EVENT, regionText }))).not.toContain('송출 지역');
   });
 });
